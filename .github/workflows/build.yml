@@ -1,5 +1,5 @@
 # Build Tern for one Chromium stable version as a chain of stages (each GitHub
-# job may run 6 h; one build takes ~40 h). A newer run cancels an older one.
+# job may run 6 h; one build takes ~14 h). A newer run cancels an older one.
 name: build
 run-name: build ${{ inputs.version || 'stable' }}
 on:
@@ -7,6 +7,9 @@ on:
     inputs:
       version:
         description: Chromium version (empty = current stable for Windows)
+        required: false
+      resume_run:
+        description: Run id whose work tree stage 1 continues from (same version; empty = start fresh)
         required: false
 concurrency: {group: build, cancel-in-progress: true}
 permissions: {contents: write, actions: read}
@@ -33,6 +36,7 @@ jobs:
       version: ${{ needs.version.outputs.version }}
       first: true
       finished: ${{ 'false' }}
+      resume_run: ${{ inputs.resume_run }}
 
   stage-2:
     needs: [version, stage-1]

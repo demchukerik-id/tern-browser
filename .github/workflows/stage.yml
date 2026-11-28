@@ -7,6 +7,7 @@ on:
       version: {type: string, required: true}
       first: {type: boolean, default: false}
       finished: {type: string, default: 'false'}
+      resume_run: {type: string, default: ''}
     outputs:
       finished:
         value: ${{ jobs.stage.outputs.finished }}
@@ -49,8 +50,12 @@ jobs:
         if: inputs.finished != 'true' && !inputs.first
         uses: actions/download-artifact@v8
         with: {name: worktree, path: 'D:\'}
+      - name: Unpack work tree of an earlier run
+        if: inputs.finished != 'true' && inputs.first && inputs.resume_run != ''
+        uses: actions/download-artifact@v8
+        with: {name: worktree, path: 'D:\', run-id: '${{ inputs.resume_run }}', github-token: '${{ github.token }}'}
       - name: Extract
-        if: inputs.finished != 'true' && !inputs.first
+        if: inputs.finished != 'true' && (!inputs.first || inputs.resume_run != '')
         shell: pwsh
         run: |
           7z x D:\worktree.zip -oD:\ -y | Select-Object -Last 3

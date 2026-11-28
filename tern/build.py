@@ -84,11 +84,15 @@ def main():
     run(['autoninja', '-C', r'out\Tern', 'chrome'], src, env, a.stop_at)
 
     # 6. Package
+    # chrome://credits page the build already generated; licenses.py only as fallback
+    # (it takes the output file as an argument since Chromium 159).
     credits = out / 'credits.html'
     if not credits.exists():
-        with open(credits, 'w', encoding='utf-8') as f:
-            subprocess.run([sys.executable, r'tools\licenses\licenses.py', 'credits'],
-                           cwd=src, env=env, check=True, stdout=f)
+        made = out / 'gen' / 'components' / 'resources' / 'about_credits.html'
+        if made.exists():
+            shutil.copyfile(made, credits)
+        else:
+            run([sys.executable, r'tools\licenses\licenses.py', 'credits', str(credits)], src, env)
     shutil.copyfile(src / 'LICENSE', out / 'LICENSE')
     run([sys.executable, '-I', str(HERE / 'package.py'), str(src), str(out),
          str(root / f'tern-{a.version}-win-x64.zip')], root, env)
