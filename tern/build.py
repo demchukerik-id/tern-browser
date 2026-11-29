@@ -74,10 +74,12 @@ def main():
     run([sys.executable, '-I', str(HERE / 'apply.py'), str(src)], root, env)
 
     # 4. Build configuration
+    # (args.gn is refreshed when it changed, so a resumed work tree rebuilds only what the change touches)
     out = src / 'out' / 'Tern'
-    if not (out / 'build.ninja').exists():
+    args = (HERE / 'args.gn').read_text()
+    if not (out / 'build.ninja').exists() or (out / 'args.gn').read_text() != args:
         out.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(HERE / 'args.gn', out / 'args.gn')
+        (out / 'args.gn').write_text(args)
         run(['gn', 'gen', r'out\Tern'], src, env)
 
     # 5. Compile (stops at --stop-at, the next job resumes)
@@ -94,8 +96,32 @@ def main():
         else:
             run([sys.executable, r'tools\licenses\licenses.py', 'credits', str(credits)], src, env)
     shutil.copyfile(src / 'LICENSE', out / 'LICENSE')
+    smoke(out)
     run([sys.executable, '-I', str(HERE / 'package.py'), str(src), str(out),
          str(root / f'tern-{a.version}-win-x64.zip')], root, env)
+
+
+def smoke(out):
+    """Open a page with the sandbox ON, as users run it, before anything is packed.
+
+    Sandboxed processes refuse unsigned DLLs other than Chromium's own (Windows code integrity),
+    and a test harness's usual --no-sandbox hides that. The folder gets the read access the
+    sandbox needs (all app packages), as an install folder must.
+    """
+    subprocess.run(['icacls', str(out), '/grant', '*S-1-15-2-1:(OI)(CI)(RX)', '*S-1-15-2-2:(OI)(CI)(RX)', '/Q'],
+                   check=True, stdout=subprocess.DEVNULL)
+    profile = out.parent / 'smoke-profile'
+    shutil.rmtree(profile, ignore_errors=True)
+    try:
+        r = subprocess.run([str(out / 'chrome.exe'), '--headless=new', f'--user-data-dir={profile}', '--no-first-run',
+                            '--dump-dom', 'data:text/html,<p>tern-smoke-ok</p>'],
+                           capture_output=True, text=True, timeout=120)
+        page = r.stdout
+    except subprocess.TimeoutExpired:
+        page = ''
+    if 'tern-smoke-ok' not in page:
+        sys.exit('build: smoke test failed: a sandboxed page did not load (check ffmpeg.dll / code integrity)')
+    print('smoke test: a sandboxed page loaded')
 
 
 if __name__ == '__main__':

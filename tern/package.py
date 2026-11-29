@@ -13,7 +13,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-REQUIRED = ['chrome.exe', 'chrome.dll', 'chrome_elf.dll', 'ffmpeg.dll', 'resources.pak',
+REQUIRED = ['chrome.exe', 'chrome.dll', 'chrome_elf.dll', 'resources.pak',
             'chrome_100_percent.pak', 'icudtl.dat', 'v8_context_snapshot.bin', 'locales/en-US.pak',
             'credits.html', 'LICENSE']
 TOP = 'tern-win'

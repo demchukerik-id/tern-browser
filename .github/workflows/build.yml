@@ -140,6 +140,10 @@ jobs:
           V: ${{ needs.version.outputs.version }}
         run: |
           sha256sum tern-$V-win-x64.zip > tern-$V-win-x64.zip.sha256
-          gh release create "v$V" tern-$V-win-x64.zip tern-$V-win-x64.zip.sha256 -R "$GITHUB_REPOSITORY" \
-            --title "Tern $V" --notes "Tern built from Chromium $V (stable). Unsigned."
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then   # a fixed rebuild of the same version
+            gh release upload "v$V" tern-$V-win-x64.zip tern-$V-win-x64.zip.sha256 -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "v$V" tern-$V-win-x64.zip tern-$V-win-x64.zip.sha256 -R "$GITHUB_REPOSITORY" \
+              --title "Tern $V" --notes "Tern built from Chromium $V (stable). Unsigned."
+          fi
 
