@@ -13,6 +13,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+UI = Path(__file__).resolve().parent / 'ui'  # Tern's look, loaded from tern-ui/ next to chrome.exe
+
 REQUIRED = ['chrome.exe', 'chrome.dll', 'chrome_elf.dll', 'resources.pak',
             'chrome_100_percent.pak', 'icudtl.dat', 'v8_context_snapshot.bin', 'locales/en-US.pak',
             'credits.html', 'LICENSE']
@@ -50,6 +52,11 @@ def main(src, out, zip_path):
                         z.write(f, f'{TOP}/{f.relative_to(out).as_posix()}')
             else:
                 z.write(p, f'{TOP}/{n}')
+        ui = sorted(f for f in UI.rglob('*') if f.is_file() and f.name != 'Cached Theme.pak')  # Chromium's own cache
+        if not any(f.name == 'manifest.json' for f in ui):
+            sys.exit('package: tern/ui has no extensions')
+        for f in ui:
+            z.write(f, f'{TOP}/tern-ui/{f.relative_to(UI).as_posix()}')
     print(f'package: {len(names)} entries -> {zip_path}')
 
 

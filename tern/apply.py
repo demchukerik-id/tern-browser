@@ -63,6 +63,118 @@ EDITS = [
     ]),
 ]
 
+# Tern's look (the Agent Editor browser page): square tabs and fields, a mono
+# font, steel hairlines, corner brackets on the focused address field, and the
+# theme + new-tab page that ship in tern-ui/ next to chrome.exe (tern/ui).
+STEEL, STEEL_ON = 'SkColorSetRGB(0x3B, 0x47, 0x54)', 'SkColorSetRGB(0x56, 0x69, 0x7A)'
+BRACKETS = ''.join(
+    f'      canvas->FillRect(gfx::Rect({x}, {y}, {w}, {h}), tern_accent);\n'
+    for x, y, w, h in [('b.x()', 'b.y()', 'a', '1'), ('b.x()', 'b.y()', '1', 'a'),
+                       ('b.right() - a', 'b.y()', 'a', '1'), ('b.right() - 1', 'b.y()', '1', 'a'),
+                       ('b.x()', 'b.bottom() - 1', 'a', '1'), ('b.x()', 'b.bottom() - a', '1', 'a'),
+                       ('b.right() - a', 'b.bottom() - 1', 'a', '1'), ('b.right() - 1', 'b.bottom() - a', '1', 'a')])
+UI_EDITS = [
+    ('chrome/browser/ui/tabs/tab_style.cc', [
+        ('int TabStyle::GetTopCornerRadius() const {\n  return 10;',
+         'int TabStyle::GetTopCornerRadius() const {\n  return 3;  // Tern: square tabs'),
+        # 3 keeps the tab overlap at 0 (2 * radius - separator 6), so tabs sit side by side.
+        ('int TabStyle::GetBottomCornerRadius() const {\n  return 12;',
+         'int TabStyle::GetBottomCornerRadius() const {\n  return 3;  // Tern'),
+    ]),
+    ('chrome/browser/ui/layout_constants.cc', [
+        ('return 34 + GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);',
+         'return 28 + GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);  // Tern'),
+        ('case LayoutConstant::kToolbarButtonHeight:\n      return touch_ui ? 48 : 34;',
+         'case LayoutConstant::kToolbarButtonHeight:\n      return touch_ui ? 48 : 28;  // Tern'),
+        ('case LayoutConstant::kLocationBarHeight:\n      return touch_ui ? 36 : 34;',
+         'case LayoutConstant::kLocationBarHeight:\n      return touch_ui ? 36 : 28;  // Tern'),
+        ('case LayoutConstant::kLocationBarChildCornerRadius:\n      return 12;',
+         'case LayoutConstant::kLocationBarChildCornerRadius:\n      return 2;  // Tern'),
+    ]),
+    ('chrome/browser/ui/views/tabs/tab/tab_title.cc', [
+        ('#include "ui/base/metadata/metadata_impl_macros.h"\n',
+         '#include "ui/base/metadata/metadata_impl_macros.h"\n#include "ui/gfx/font_list.h"  // Tern\n'),
+        ('  SetText(CoreTabHelper::GetDefaultTitle());\n',
+         '  SetText(CoreTabHelper::GetDefaultTitle());\n'
+         '  SetFontList(gfx::FontList("Consolas, 12px"));  // Tern: mono tab titles\n'),
+    ]),
+    ('chrome/browser/ui/views/location_bar/location_bar_view.cc', [
+        ('#include "chrome/browser/ui/color/chrome_color_id.h"\n',
+         '#include "chrome/browser/ui/color/chrome_color_id.h"\n'
+         '#include "base/no_destructor.h"  // Tern\n#include "ui/gfx/font_list.h"  // Tern\n'),
+        ('  const gfx::FontList& font_list = typography_provider.GetFont(\n'
+         '      CONTEXT_OMNIBOX_PRIMARY, views::style::STYLE_PRIMARY);',
+         '  // Tern: the address in the mono font.\n'
+         '  static const base::NoDestructor<gfx::FontList> tern_font("Consolas, 14px");\n'
+         '  const gfx::FontList& font_list = *tern_font;'),
+        # Square field with a steel hairline instead of a pill without a border.
+        ('  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(\n'
+         '      views::Emphasis::kMaximum, size);\n}',
+         '  return 2;  // Tern: square address field\n}'),
+        ('  SkColor border_color = SK_ColorTRANSPARENT;\n  if (high_contrast) {',
+         '  SkColor border_color = color_provider->GetColor(kColorLocationBarBorder);  // Tern\n  if (high_contrast) {'),
+        # No focus ring: corner brackets instead (OnPaintBorder below).
+        ('    views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);\n'
+         '    views::InstallPillHighlightPathGenerator(this);',
+         '    views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);\n'
+         '    views::FocusRing::Get(this)->SetHaloThickness(0);  // Tern\n'
+         '    views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(), 2);'),
+        ('  if (!is_popup_mode_) {\n    return;  // The border is painted by our Background.\n  }',
+         '  if (!is_popup_mode_) {\n'
+         '    // The border is painted by our Background. Tern: while the field has\n'
+         '    // focus, accent corner brackets mark it (the Agent Editor look).\n'
+         '    if (omnibox_view_ && omnibox_view_->HasFocus()) {\n'
+         '      const gfx::Rect b = GetLocalBounds();\n'
+         '      const SkColor tern_accent = SkColorSetRGB(0x7C, 0xC8, 0xEA);\n'
+         '      const int a = 7;\n' + BRACKETS +
+         '    }\n    return;\n  }'),
+    ]),
+    ('chrome/browser/ui/views/toolbar/toolbar_button.cc', [
+        ('int ToolbarButton::GetRoundedCornerRadius() const {\n'
+         '  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(\n'
+         '      views::Emphasis::kMaximum, GetTargetSize());\n}',
+         'int ToolbarButton::GetRoundedCornerRadius() const {\n  return 3;  // Tern: square toolbar buttons\n}'),
+    ]),
+    # The active tab always gets its outline (normally only when it barely
+    # contrasts with the frame), so it joins the toolbar like the mockup's tab.
+    ('chrome/browser/ui/views/frame/browser_view.cc', [
+        ('constexpr float kMinimumContrastRatioForOutlines = 1.3f;',
+         'constexpr float kMinimumContrastRatioForOutlines = 100.0f;  // Tern: always'),
+    ]),
+    ('chrome/browser/ui/color/chrome_color_mixer.cc', [
+        ('  // Apply high contrast recipes if necessary.\n  if (!ShouldApplyHighContrastColors(key)) {',
+         '  // Tern: steel hairlines (address field, active tab outline).\n'
+         f'  mixer[kColorLocationBarBorder] = {{{STEEL}}};\n'
+         f'  mixer[kColorTabStrokeFrameActive] = {{{STEEL_ON}}};\n'
+         f'  mixer[kColorTabStrokeFrameInactive] = {{{STEEL}}};\n\n'
+         '  // Apply high contrast recipes if necessary.\n  if (!ShouldApplyHighContrastColors(key)) {'),
+    ]),
+    ('chrome/browser/ui/color/material_chrome_color_mixer.cc', [
+        ('  mixer[kColorToolbarContentAreaSeparator] = {ui::kColorSysSurfaceVariant};',
+         f'  mixer[kColorToolbarContentAreaSeparator] = {{{STEEL}}};  // Tern: hairline'),
+    ]),
+    # Load the look (tern-ui/theme and tern-ui/newtab next to chrome.exe) at
+    # every start, the same way --load-extension does, in every profile.
+    ('chrome/browser/extensions/extension_service.cc', [
+        ('#include "extensions/browser/unpacked_installer.h"\n',
+         '#include "extensions/browser/unpacked_installer.h"\n'
+         '#include "base/base_paths.h"  // Tern\n#include "base/path_service.h"  // Tern\n'),
+        ('  if (load_command_line_extensions) {\n'
+         '    LoadExtensionsFromCommandLineFlag(switches::kLoadExtension);\n  }',
+         '  if (load_command_line_extensions) {\n'
+         '    LoadExtensionsFromCommandLineFlag(switches::kLoadExtension);\n'
+         '    base::FilePath tern_exe_dir;\n'
+         '    if (base::PathService::Get(base::DIR_EXE, &tern_exe_dir)) {\n'
+         '      for (const char* tern_part : {"theme", "newtab"}) {\n'
+         '        std::string tern_id;\n'
+         '        UnpackedInstaller::Create(profile_)->LoadFromCommandLine(\n'
+         '            tern_exe_dir.AppendASCII("tern-ui").AppendASCII(tern_part),\n'
+         '            &tern_id, /*only_allow_apps=*/false);\n'
+         '      }\n    }\n  }'),
+    ]),
+]
+EDITS += UI_EDITS
+
 # Generated icons (make_icons.py) -> paths in the Chromium tree.
 ICONS = {
     'product_logo_16.png': ['chrome/app/theme/chromium/product_logo_16.png',
@@ -84,7 +196,7 @@ def edit(src, rel, pairs):
     f = src / rel
     text = f.read_text(encoding='utf-8')
     for old, new in pairs:
-        if new in text and old not in text:
+        if new in text:
             continue  # already applied (a resumed build runs this again)
         if text.count(old) != 1:
             sys.exit(f'apply: expected text not found once in {rel}: {old[:60]!r}')
@@ -96,7 +208,11 @@ def main(src):
     src = Path(src)
     marker = src / '.tern_applied'
     if marker.exists():
-        print('apply: already applied')
+        # A resumed work tree: branding is done; the look edits are idempotent
+        # and may be newer than that tree, so they always run.
+        for rel, pairs in UI_EDITS:
+            edit(src, rel, pairs)
+        print('apply: branding already applied, look edits checked')
         return
     (src / 'chrome/app/theme/chromium/BRANDING').write_text(BRANDING, encoding='utf-8')
     for rel, pairs in EDITS:
