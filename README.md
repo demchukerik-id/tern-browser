@@ -17,7 +17,7 @@ All changes are in `tern/` and applied to an unmodified Chromium checkout by `te
 | No "Google API keys are missing" bar | `chrome/browser/ui/startup/infobar_utils.cc` |
 | Icons (`tern/make_icons.py` draws them) | `chrome/app/theme/...` |
 
-Build settings are in `tern/args.gn`: official optimised build, no proprietary codecs (no H.264/AAC), FFmpeg linked into `chrome.dll` (a separate unsigned DLL is refused by Windows code integrity in sandboxed processes), no Widevine, no Google API keys. Signing in to Google websites works without keys; Chrome Sync, Translate and Safe Browsing do not.
+Build settings are in `tern/args.gn`: official optimised build, H.264 and AAC (proprietary codecs, for streaming sites), FFmpeg linked into `chrome.dll` (a separate unsigned DLL is refused by Windows code integrity in sandboxed processes), no Widevine, no Google API keys. Signing in to Google websites works without keys; Chrome Sync, Translate and Safe Browsing do not.
 
 ## How it is built
 

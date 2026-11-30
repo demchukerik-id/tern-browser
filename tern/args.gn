@@ -6,9 +6,10 @@ target_cpu = "x64"
 symbol_level = 0
 blink_symbol_level = 0
 v8_symbol_level = 0
-# No patent-encumbered codecs (H.264/AAC).
-proprietary_codecs = false
-ffmpeg_branding = "Chromium"
+# H.264 and AAC (Twitch, most streaming and video sites need them; 2026-11-29: Twitch played no sound). Public
+# Chromium builds such as ungoogled-chromium ship them too; codec licensing needs a look before Tern is sold.
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
 # FFmpeg linked into chrome.dll, as in Chromium's own builds. A separate, unsigned ffmpeg.dll is refused by
 # Windows code integrity in every sandboxed process (event 3033), so no page could load. LGPL: the whole
 # build, FFmpeg source included, is public and rebuildable from this repo.

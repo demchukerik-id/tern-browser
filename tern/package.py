@@ -35,7 +35,9 @@ def main(src, out, zip_path):
         if 'official' in e.get('buildtype', []) and 'archive' not in e:
             for p in glob.glob(str(out / e['filename']), recursive=True):
                 names.add(Path(p).relative_to(out).as_posix())
-    names.update(n for n in ('credits.html', 'ffmpeg.dll', 'LICENSE') if (out / n).exists())
+    # FFmpeg is inside chrome.dll since 2026-11-30; an ffmpeg.dll left in a resumed out dir is not shipped
+    names.discard('ffmpeg.dll')
+    names.update(n for n in ('credits.html', 'LICENSE') if (out / n).exists())
     missing = [r for r in REQUIRED if r not in names]
     if missing:
         sys.exit(f'package: missing from the build: {missing}')
