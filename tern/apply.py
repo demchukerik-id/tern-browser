@@ -173,6 +173,39 @@ UI_EDITS = [
          '      }\n    }\n  }'),
     ]),
 ]
+# The tab-search button shows a globe (the user, 2026-12-04: "this icon should act like this icon"; it still opens
+# tab search). Every place that sets that button's picture.
+GLOBE = 'vector_icons::kGlobeIcon'
+UI_EDITS += [
+    ('chrome/browser/ui/browser_actions.cc', [
+        ("""          organizer_panel::IsOrganizerPanelFeatureEnabled()
+              ? (features::IsRoundedIconsEnabled() ? kManageSearchIcon
+                                                   : kTabSearchTabStripOldIcon)
+              : (features::IsRoundedIconsEnabled()
+                     ? vector_icons::kKeyboardArrowDownIcon
+                     : vector_icons::kExpandMoreOldIcon))""",
+         f"          {GLOBE})  // Tern: globe"),
+        ("""            .SetImage(ui::ImageModel::FromVectorIcon(
+                features::IsRoundedIconsEnabled() ? kManageSearchIcon
+                                                  : kTabSearchTabStripOldIcon,
+                ui::kColorIcon))""",
+         f"""            .SetImage(ui::ImageModel::FromVectorIcon(
+                {GLOBE},  // Tern: globe
+                ui::kColorIcon))"""),
+    ]),
+    ('chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.cc', [
+        ("""    GetEndButtonActionItem()->SetImage(ui::ImageModel::FromVectorIcon(
+        use_vertical_strip_icon
+            ? (features::IsRoundedIconsEnabled() ? kManageSearchIcon
+                                                 : kTabSearchTabStripOldIcon)
+            : (features::IsRoundedIconsEnabled()
+                   ? vector_icons::kKeyboardArrowDownIcon
+                   : vector_icons::kExpandMoreOldIcon)));""",
+         f"""    (void)use_vertical_strip_icon;
+    GetEndButtonActionItem()->SetImage(
+        ui::ImageModel::FromVectorIcon({GLOBE}));  // Tern: globe"""),
+    ]),
+]
 EDITS += UI_EDITS
 
 # Generated icons (make_icons.py) -> paths in the Chromium tree.
