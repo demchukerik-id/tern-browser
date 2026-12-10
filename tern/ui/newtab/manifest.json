@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "agents-editor-browser new tab",
-  "version": "1.3",
-  "description": "agents-editor-browser's new-tab page: search, your top sites, open tabs and windows.",
+  "version": "1.4",
+  "description": "agents-editor-browser's new-tab page and its short menu: search, your top sites, open tabs and windows.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
@@ -14,5 +14,12 @@
     "search",
     "favicon",
     "tabs"
-  ]
+  ],
+  "action": {
+    "default_popup": "menu.html",
+    "default_title": "Menu",
+    "default_icon": {
+      "32": "menu-32.png"
+    }
+  }
 }
