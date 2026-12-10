@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Tern new tab",
+  "name": "agents-editor-browser new tab",
   "version": "1.3",
-  "description": "Tern's new-tab page: search, your top sites, open tabs and windows.",
+  "description": "agents-editor-browser's new-tab page: search, your top sites, open tabs and windows.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },

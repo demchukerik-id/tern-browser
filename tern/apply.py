@@ -206,6 +206,51 @@ UI_EDITS += [
         ui::ImageModel::FromVectorIcon({GLOBE}));  // Tern: globe"""),
     ]),
 ]
+# The app menu (the three-dot button) is short: Extensions, Bookmarks, Downloads, History, Settings, Exit (the
+# user, 2026-12-09, mockup redesign/mockups/browser-menu). Each opens its page. Chromium's own menu comes back with
+# --tern-full-menu. Square sections and the mono font, like the rest of Tern.
+UI_EDITS += [
+    ('chrome/browser/ui/views/app_menu/action_app_menu_manager.cc', [
+        ('#include "base/debug/profiler.h"\n',
+         '#include "base/command_line.h"  // Tern\n#include "base/debug/profiler.h"\n'),
+        ('void ActionAppMenuManager::AddBrowserActions(actions::ActionItem* root) {\n'
+         '  AddNotificationActions(root);\n',
+         'void ActionAppMenuManager::AddBrowserActions(actions::ActionItem* root) {\n'
+         '  // Tern: a short menu, each entry opens its page.\n'
+         '  if (!base::CommandLine::ForCurrentProcess()->HasSwitch("tern-full-menu")) {\n'
+         '    AppMenuBuilder(root, browser_window_interface_,\n'
+         '                   highlighted_menu_identifier_,\n'
+         '                   kColorAppMenuYourChromeBackground,\n'
+         '                   kColorAppMenuYourChromeForeground)\n'
+         '        .AddSection(DisplayType::kSection, [](AppMenuBuilder& section) {\n'
+         '          section\n'
+         '              .AddAction(kActionManageExtensions,\n'
+         '                         {.text_override = std::u16string(u"Extensions")})\n'
+         '              .AddAction(kActionShowBookmarkManager,\n'
+         '                         {.text_override = std::u16string(u"Bookmarks")})\n'
+         '              .AddAction(kActionShowDownloadsPage)\n'
+         '              .AddAction(kActionShowHistory)\n'
+         '              .AddAction(kActionOptions)\n'
+         '              .AddDivider()\n'
+         '              .AddAction(kActionExit);\n'
+         '        });\n'
+         '    return;\n'
+         '  }\n'
+         '  AddNotificationActions(root);\n'),
+    ]),
+    ('chrome/browser/ui/views/app_menu/action_app_menu.cc', [
+        ('#include "base/functional/callback_helpers.h"\n',
+         '#include "base/functional/callback_helpers.h"\n'
+         '#include "base/no_destructor.h"  // Tern\n#include "ui/gfx/font_list.h"  // Tern\n'),
+        ('    return provider->GetCornerRadiusMetric(kActionAppMenuContainerCornerRadius);',
+         '    return 2;  // Tern: square menu sections'),
+        ('  return &views::TypographyProvider::Get().GetFont(views::style::CONTEXT_LABEL,\n'
+         '                                                   views::style::STYLE_BODY_4);\n}',
+         '  // Tern: menu rows in the mono font.\n'
+         '  static const base::NoDestructor<gfx::FontList> tern_font("Consolas, 13px");\n'
+         '  return tern_font.get();\n}'),
+    ]),
+]
 EDITS += UI_EDITS
 
 # Generated icons (make_icons.py) -> paths in the Chromium tree.
