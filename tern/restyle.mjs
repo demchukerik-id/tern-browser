@@ -63,7 +63,12 @@ const PARTS = [
     ':host(:not([narrow])){background:#0c1017!important;border:1px solid #2a3440;box-sizing:border-box;height:30px!important;overflow:visible!important}' +
     ':host(:not([narrow])) #background,:host(:not([narrow])) #stateBackground{display:none!important}' +
     ':host([search-focused_]:not([narrow])){outline:none!important;border-color:#56697a}' +
-    '#searchTerm,input{font-weight:400!important}'],
+    '#searchTerm,input{font-weight:400!important}' +
+    // the magnifier: small, centred in the field, no round hover disc
+    '#icon{--cr-icon-button-size:20px!important;--cr-icon-button-icon-size:16px!important;margin-inline-start:2px!important;margin-inline-end:7px!important}' +
+    '#icon:hover{background-color:transparent!important}'],
+  // icon buttons: the hover mark is a small square, not a disc
+  ['icon button', ':host(.no-overlap){--cr-icon-button-margin-end:0;--cr-icon-button-margin-start:0}', ':host{border-radius:2px!important}'],
   // buttons: one hairline, no fill; the main action is cyan; disabled is dim, not a grey block
   ['button', '#hoverBackground,cr-ripple{z-index:1}#content,::slotted(*){z-index:2}',
     ':host{--cr-button-border-color:#3d4954!important;--cr-button-text-color:#c3ccd4!important;--cr-button-disabled-border-color:#2a3440!important;--cr-button-disabled-text-color:#5d6772!important;font-weight:400!important}' +
@@ -81,7 +86,7 @@ const PARTS = [
   ['checkbox', '#ariaDescription{height:0;overflow:hidden;width:0}',
     ':host{--cr-checkbox-border-size:1px!important;--cr-checkbox-checked-box-color:#7cc8ea!important;--cr-checkbox-unchecked-box-color:#55616d!important;--cr-checkbox-mark-color:#0e121a!important}' +
     ':host([disabled]){--cr-checkbox-checked-box-color:#3d4954!important;--cr-checkbox-unchecked-box-color:#2a3440!important}' +
-    '#checkbox{border-radius:0!important}#checkbox:hover #hover-layer{display:none!important}'],
+    '#checkmark{margin:1px}#checkbox{border-radius:0!important}#checkbox:hover #hover-layer{display:none!important}'],
   // dialog: the page's ground with one steel line; small uppercase title
   ['dialog', '@container style(--cr-dialog-body-border-top){.cr-scrollable-top{display:block;border-top:var(--cr-dialog-body-border-top)}}',
     'dialog{background:#12161f!important;border:1px solid #56697a!important;border-radius:0!important;box-shadow:0 14px 36px rgba(0,0,0,.5)!important}' +

@@ -4,9 +4,6 @@ html, body { margin: 0; height: 100%; background: var(--bg); }
 .nt { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 6%; box-sizing: border-box; }
 .lab { font: 11px 'Segoe UI', system-ui, sans-serif; letter-spacing: .24em; color: var(--cap); }
 .field { position: relative; width: min(560px, 80%); height: 36px; display: flex; align-items: center; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--line); margin: 0; }
-.field::before, .field::after { content: ''; position: absolute; width: 8px; height: 8px; border: 1px solid var(--accent); pointer-events: none; }
-.field::before { left: -4px; top: -4px; border-right: 0; border-bottom: 0; }
-.field::after { right: -4px; bottom: -4px; border-left: 0; border-top: 0; }
 .field:focus-within { border-color: var(--line-on); }
 .field input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: 14px var(--mono); padding: 0; }
 .field input::placeholder { color: var(--dim); }
