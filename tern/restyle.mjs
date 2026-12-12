@@ -26,13 +26,14 @@ const PALETTE = `
     --color-sys-tonal-outline: #56697a !important; --color-sys-divider: #2a3440 !important; --color-sys-outline: #56697a !important;
     --color-sys-neutral-outline: #3b4651 !important; --color-sys-outline-variant: #2a3440 !important;
     --color-sys-state-hover-on-subtle: rgba(124, 200, 234, .06) !important; --color-sys-state-focus-ring: #7cc8ea !important;
-    --color-webui-card-background: #151a24 !important; --cr-card-background-color: #151a24 !important;
+    --color-webui-card-background: #12161f !important; --cr-card-background-color: #12161f !important;   /* one ground: cards are only outlined */
     --cr-separator-color: #2a3440 !important; --cr-card-shadow: 0 0 0 1px #2a3440 !important;
     --cr-primary-text-color: #d6dde3 !important; --cr-secondary-text-color: #8f9aa5 !important; --cr-link-color: #7cc8ea !important;
     --google-blue-300: #7cc8ea !important; --google-blue-300-rgb: 124, 200, 234 !important;
     --google-grey-900: #12161f !important; --google-grey-900-rgb: 18, 22, 31 !important;
-    --google-grey-900-white-4-percent: #151a24 !important; --google-grey-800: #1b222d !important; --google-grey-700: #2a3440 !important;
+    --google-grey-900-white-4-percent: #12161f !important; --google-grey-800: #1b222d !important; --google-grey-700: #2a3440 !important;
     --google-grey-500: #8f9aa5 !important; --google-grey-200: #d6dde3 !important;
+    background-color: #12161f !important;   /* the page's own ground, the same as the cards on it */
   }
 }
 `;
@@ -48,7 +49,6 @@ const TITLE_NEW = 'h1{flex:1;font-size:12px;font-weight:500;letter-spacing:.2em;
 // More shared parts, each as [name, exact text it attaches to, rules]. Rules are added behind that text inside
 // `@media (prefers-color-scheme:dark)`, so a light-mode browser keeps Chromium's light look; 'swap' entries replace the
 // text itself and carry no colour.
-const BR = (sel, a, b) => `${sel}{content:'';position:absolute;width:7px;height:7px;border:1px solid #7cc8ea;pointer-events:none;${a}:-1px;${b}:-1px;border-${a === 'left' ? 'right' : 'left'}:0;border-${b === 'top' ? 'bottom' : 'top'}:0}`;
 const PARTS = [
   // switch: a thin square outline with a small square knob, cyan when on
   ['switch', ':host([checked]) #ink{color:var(--cr-toggle-checked-ripple-color)}',
@@ -58,12 +58,11 @@ const PARTS = [
     '#knob{border-radius:0!important;background-color:#6b7783!important;--cr-toggle-knob-center-edge-distance_:7px!important}' +
     ':host([checked]) #knob,:host([checked]:hover) #knob,:host([checked]:active) #knob{background-color:#7cc8ea!important}' +
     ':host([disabled]) #knob{background-color:#3d4954!important}:host(:hover) #knob::before{display:none!important}'],
-  // search field: a dark field with one steel line; corner brackets instead of a glow while it has focus
+  // search field: a dark field with one steel line that gets brighter with focus (no glow, no corner marks)
   ['search field', ':host([narrow][showing-search]) .spinner{margin-inline-start:var(--cr-toolbar-search-icon-margin-inline-start,18px)}',
     ':host(:not([narrow])){background:#0c1017!important;border:1px solid #2a3440;box-sizing:border-box;height:30px!important;overflow:visible!important}' +
     ':host(:not([narrow])) #background,:host(:not([narrow])) #stateBackground{display:none!important}' +
-    ':host([search-focused_]:not([narrow])){outline:none!important;border-color:transparent}' +
-    BR(':host([search-focused_]:not([narrow]))::before', 'left', 'top') + BR(':host([search-focused_]:not([narrow]))::after', 'right', 'bottom') +
+    ':host([search-focused_]:not([narrow])){outline:none!important;border-color:#56697a}' +
     '#searchTerm,input{font-weight:400!important}'],
   // buttons: one hairline, no fill; the main action is cyan; disabled is dim, not a grey block
   ['button', '#hoverBackground,cr-ripple{z-index:1}#content,::slotted(*){z-index:2}',
@@ -99,7 +98,7 @@ const PARTS = [
     ':host([always-show-logo]) picture,:host(:not([narrow])) picture{display:none;margin-inline-end:16px}'],
 ];
 // The dark fallback colours the pages carry for parts that have no theme colour: the same ones as the palette.
-const FALLBACK = { 'surface:rgb(31,31,31)': '#12161f', 'base-container:rgba(40,40,40,1)': '#151a24', 'neutral-container:rgb(40,40,40)': '#151a24',
+const FALLBACK = { 'surface:rgb(31,31,31)': '#12161f', 'base-container:rgba(40,40,40,1)': '#12161f', 'neutral-container:rgb(40,40,40)': '#151a24',
   'divider:rgb(94,94,94)': '#2a3440', 'outline:rgb(142,145,143)': '#56697a', 'neutral-outline:rgb(117,117,117)': '#3b4651', 'tonal-outline:rgb(168,199,250)': '#56697a',
   'primary:rgb(168,199,250)': '#7cc8ea', 'on-primary:rgb(6,46,111)': '#0e121a', 'primary-container:rgb(8,66,160)': '#17303d', 'on-primary-container:rgb(211,227,253)': '#cfeaf7',
   'tonal-container:rgb(0,74,119)': '#1a2632', 'on-tonal-container:rgb(194,231,255)': '#eef2f5', 'secondary-container:rgb(0,74,119)': '#1a2632',

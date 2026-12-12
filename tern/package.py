@@ -9,11 +9,13 @@ Usage: python -I package.py <src> <out dir> <zip path>
 """
 import ast
 import glob
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
-UI = Path(__file__).resolve().parent / 'ui'  # Tern's look, loaded from tern-ui/ next to chrome.exe
+HERE = Path(__file__).resolve().parent
+UI = HERE / 'ui'  # Tern's look, loaded from tern-ui/ next to chrome.exe
 
 REQUIRED = ['chrome.exe', 'chrome.dll', 'chrome_elf.dll', 'resources.pak',
             'chrome_100_percent.pak', 'icudtl.dat', 'v8_context_snapshot.bin', 'locales/en-US.pak',
@@ -43,6 +45,10 @@ def main(src, out, zip_path):
     missing = [r for r in REQUIRED if r not in names]
     if missing:
         sys.exit(f'package: missing from the build: {missing}')
+    # The built-in pages get Tern's look: restyle.mjs rewrites style text in resources.pak (no page logic). It stops
+    # with an error when a step matches nothing, so a Chromium release that moved that code fails here, loudly.
+    restyled = Path(zip_path).with_name('resources.restyled.pak')
+    subprocess.run(['node', str(HERE / 'restyle.mjs'), str(out / 'resources.pak'), str(restyled)], check=True)
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for n in sorted(names):
             p = out / n
@@ -51,7 +57,7 @@ def main(src, out, zip_path):
                     if f.is_file():
                         z.write(f, f'{TOP}/{f.relative_to(out).as_posix()}')
             else:
-                z.write(p, f'{TOP}/{n}')
+                z.write(restyled if n == 'resources.pak' else p, f'{TOP}/{n}')
         ui = sorted(f for f in UI.rglob('*') if f.is_file() and f.name != 'Cached Theme.pak')  # Chromium's own cache
         if not any(f.name == 'manifest.json' for f in ui):
             sys.exit('package: tern/ui has no extensions')

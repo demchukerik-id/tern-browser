@@ -251,6 +251,59 @@ UI_EDITS += [
          '  return tern_font.get();\n}'),
     ]),
 ]
+# Native dialogs, bubbles and menus (the "Remove extension?" bubble, the user 2026-12-11): the editor's dark palette as
+# the system colours in dark mode (they also feed the built-in pages), square corners, outlined buttons.
+TERN_DARK = [('Surface', 0x12161F), ('Surface1', 0x151A24), ('Surface2', 0x171D28), ('Surface3', 0x1B222D), ('Surface4', 0x1E2632),
+             ('Surface5', 0x202835), ('SurfaceVariant', 0x1B222D), ('Base', 0x12161F), ('BaseContainer', 0x12161F),
+             ('BaseContainerElevated', 0x151A24), ('NeutralContainer', 0x151A24), ('OnSurface', 0xD6DDE3),
+             ('OnSurfaceSubtle', 0x8F9AA5), ('OnSurfaceVariant', 0xAAB4BD), ('OnSurfaceSecondary', 0x8F9AA5),
+             ('Primary', 0x7CC8EA), ('OnPrimary', 0x0E121A), ('PrimaryContainer', 0x17303D), ('OnPrimaryContainer', 0xCFEAF7),
+             ('TonalContainer', 0x1A2632), ('OnTonalContainer', 0xEEF2F5), ('TonalOutline', 0x56697A), ('Divider', 0x2A3440),
+             ('Outline', 0x56697A), ('NeutralOutline', 0x3B4651)]
+UI_EDITS += [
+    ('ui/color/sys_color_mixer.cc', [
+        ('    AddThemedSysColorOverrides(mixer, key);\n  }\n}\n\n}  // namespace ui',
+         '    AddThemedSysColorOverrides(mixer, key);\n  }\n\n'
+         '  // Tern: the editor\'s dark palette for the whole browser UI.\n'
+         '  if (dark_mode) {\n' +
+         ''.join(f'    mixer[kColorSys{name}] = {{SkColorSetRGB(0x{v >> 16:02X}, 0x{(v >> 8) & 255:02X}, 0x{v & 255:02X})}};\n'
+                 for name, v in TERN_DARK) +
+         '  }\n}\n\n}  // namespace ui'),
+    ]),
+    ('ui/color/material_ui_color_mixer.cc', [
+        ('  mixer[kColorButtonForegroundProminent] = {kColorSysOnPrimary};\n',
+         '  mixer[kColorButtonForegroundProminent] = {kColorSysOnPrimary};\n'
+         '  if (dark_mode) {\n'
+         '    // Tern: buttons are outlined, not filled; bubbles get a steel line.\n'
+         '    mixer[kColorButtonBackgroundProminent] = {kColorSysSurface};\n'
+         '    mixer[kColorButtonBackgroundProminentFocused] = {kColorSysSurface};\n'
+         '    mixer[kColorButtonForegroundProminent] = {kColorSysPrimary};\n'
+         '    mixer[kColorButtonBackgroundTonal] = {kColorSysSurface};\n'
+         '    mixer[kColorButtonBackgroundTonalFocused] = {kColorSysSurface};\n'
+         '    mixer[kColorButtonForegroundTonal] = {kColorSysOnSurface};\n'
+         '    mixer[kColorButtonBorder] = {kColorSysNeutralOutline};\n'
+         '    mixer[kColorBubbleBorder] = {kColorSysOutline};\n'
+         '  }\n'),
+    ]),
+    ('ui/views/controls/button/md_text_button.cc', [
+        ('  } else if (style_ == ui::ButtonStyle::kProminent ||\n'
+         '             style_ == ui::ButtonStyle::kText ||\n'
+         '             style_ == ui::ButtonStyle::kTonal) {\n'
+         '    stroke_color = SK_ColorTRANSPARENT;\n  }',
+         '  } else if (style_ == ui::ButtonStyle::kText) {\n'
+         '    stroke_color = SK_ColorTRANSPARENT;\n'
+         '  } else if (style_ == ui::ButtonStyle::kProminent && !is_disabled) {\n'
+         '    // Tern: the main action is outlined in its own text colour.\n'
+         '    stroke_color =\n'
+         '        color_provider->GetColor(ui::kColorButtonForegroundProminent);\n'
+         '  }'),
+    ]),
+    ('ui/views/layout/layout_provider.cc', [
+        ('  return GetCornerRadiusMetric(token, size);\n}\n\nint LayoutProvider::GetShadowElevationMetric',
+         '  // Tern: square dialogs, bubbles, menus, buttons and fields.\n'
+         '  return std::min(2, GetCornerRadiusMetric(token, size));\n}\n\nint LayoutProvider::GetShadowElevationMetric'),
+    ]),
+]
 EDITS += UI_EDITS
 
 # Generated icons (make_icons.py) -> paths in the Chromium tree.
