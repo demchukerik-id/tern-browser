@@ -317,6 +317,18 @@ UI_EDITS += [
          '    case ShapeSysTokens::kLarge:\n      return 2;  // Tern: square\n    case ShapeSysTokens::kFull:\n'
          '      return std::min(2, std::min(size.width(), size.height()) / 2);\n'),
     ]),
+    # The tab's icon sits level with its title and close mark.
+    ('chrome/browser/ui/views/tabs/tab.cc', [
+        ('    favicon_bounds.set_size(icon_->GetPreferredSize());\n  }\n  icon_->SetBoundsRect(favicon_bounds);\n',
+         "    favicon_bounds.set_size(icon_->GetPreferredSize());\n    // Tern: tabs are 6 px lower than Chromium's, so the icon is centred instead of hung from the top.\n    favicon_bounds.set_y(contents_rect.y() +\n                         Center(contents_rect.height(), favicon_bounds.height()));\n  }\n  icon_->SetBoundsRect(favicon_bounds);\n"),
+    ]),
+    # --tern-no-window-buttons: no minimize, maximize and close buttons (the editor's canvas card has its own).
+    ('chrome/browser/ui/views/frame/browser_caption_button_container_win.cc', [
+        ('#include "base/win/windows_version.h"\n',
+         '#include "base/command_line.h"  // Tern\n#include "base/win/windows_version.h"\n'),
+        ('void BrowserCaptionButtonContainer::UpdateButtons() {\n',
+         'void BrowserCaptionButtonContainer::UpdateButtons() {\n  // Tern: shown as a card on the editor\'s canvas, which has its own close mark and is moved and sized by the card.\n  if (base::CommandLine::ForCurrentProcess()->HasSwitch("tern-no-window-buttons")) {\n    minimize_button_->SetVisible(false);\n    restore_button_->SetVisible(false);\n    maximize_button_->SetVisible(false);\n    close_button_->SetVisible(false);\n    return;\n  }\n'),
+    ]),
     # No strip under the new tab page (the name of the extension that draws it, and a customize button).
     ('chrome/browser/ui/webui/new_tab_footer/new_tab_footer_ui.cc', [
         ('  registry->RegisterBooleanPref(prefs::kNtpFooterVisible, true);',
