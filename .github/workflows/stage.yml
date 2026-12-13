@@ -88,6 +88,23 @@ jobs:
         if: steps.build.outputs.code == '0'
         uses: actions/upload-artifact@v7
         with: {name: tern-win-x64, path: 'D:\t\tern-*-win-x64.zip', retention-days: 7, compression-level: 0}
+      # A finished build keeps its work tree too, for 3 days, so the next change of the same version is a short build
+      # (resume_run). After the browser upload and never fatal: a failed pack must not cost a finished build.
+      - name: Pack work tree for a later short build
+        if: steps.build.outputs.code == '0'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Get-PSDrive D | Select-Object Used,Free
+          7z a -tzip D:\worktree.zip $env:ROOT -mx=1 -mtc=on | Select-Object -Last 3
+          if ($LASTEXITCODE -gt 1) { exit $LASTEXITCODE }
+          Get-Item D:\worktree.zip | Select-Object Length
+          exit 0
+      - name: Upload work tree for a later short build
+        if: steps.build.outputs.code == '0'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with: {name: worktree, path: 'D:\worktree.zip', retention-days: 3, compression-level: 0, overwrite: true}
       - name: Result
         id: done
         shell: pwsh
