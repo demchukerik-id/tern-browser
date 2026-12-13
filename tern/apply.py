@@ -302,6 +302,25 @@ UI_EDITS += [
         ('  return GetCornerRadiusMetric(token, size);\n}\n\nint LayoutProvider::GetShadowElevationMetric',
          '  // Tern: square dialogs, bubbles, menus, buttons and fields.\n'
          '  return std::min(2, GetCornerRadiusMetric(token, size));\n}\n\nint LayoutProvider::GetShadowElevationMetric'),
+        # the same for the two other ways a view asks for its corner size (Chrome's own bubbles, the extensions
+        # menu, tooltips and pill buttons go through these)
+        ('      return 4;\n    case Emphasis::kHigh:\n      return 8;\n    case Emphasis::kMaximum:\n'
+         '      return std::min(size.width(), size.height()) / 2;\n',
+         '      return 2;\n    case Emphasis::kHigh:\n      return 2;\n    case Emphasis::kMaximum:\n'
+         '      return std::min(2, std::min(size.width(), size.height()) / 2);  // Tern\n'),
+        ('    case ShapeSysTokens::kXSmall:\n      return 4;\n    case ShapeSysTokens::kSmall:\n      return 8;\n'
+         '    case ShapeSysTokens::kMediumSmall:\n      return 12;\n    case ShapeSysTokens::kMedium:\n      return 16;\n'
+         '    case ShapeSysTokens::kLarge:\n      return 24;\n    case ShapeSysTokens::kFull:\n'
+         '      return std::min(size.width(), size.height()) / 2;\n',
+         '    case ShapeSysTokens::kXSmall:\n    case ShapeSysTokens::kSmall:\n'
+         '    case ShapeSysTokens::kMediumSmall:\n    case ShapeSysTokens::kMedium:\n'
+         '    case ShapeSysTokens::kLarge:\n      return 2;  // Tern: square\n    case ShapeSysTokens::kFull:\n'
+         '      return std::min(2, std::min(size.width(), size.height()) / 2);\n'),
+    ]),
+    # No strip under the new tab page (the name of the extension that draws it, and a customize button).
+    ('chrome/browser/ui/webui/new_tab_footer/new_tab_footer_ui.cc', [
+        ('  registry->RegisterBooleanPref(prefs::kNtpFooterVisible, true);',
+         '  registry->RegisterBooleanPref(prefs::kNtpFooterVisible, false);  // Tern'),
     ]),
 ]
 EDITS += UI_EDITS

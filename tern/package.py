@@ -49,6 +49,9 @@ def main(src, out, zip_path):
     # with an error when a step matches nothing, so a Chromium release that moved that code fails here, loudly.
     restyled = Path(zip_path).with_name('resources.restyled.pak')
     subprocess.run(['node', str(HERE / 'restyle.mjs'), str(out / 'resources.pak'), str(restyled)], check=True)
+    # The browser's own interface (tabs, bubbles, menus, tooltips) uses the same mono font: uifont.mjs sets the font
+    # entry of every language file, in place (running it twice changes nothing).
+    subprocess.run(['node', str(HERE / 'uifont.mjs'), str(out / 'locales')], check=True)
     with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for n in sorted(names):
             p = out / n
