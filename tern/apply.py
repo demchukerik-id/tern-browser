@@ -335,6 +335,63 @@ UI_EDITS += [
          '  registry->RegisterBooleanPref(prefs::kNtpFooterVisible, false);  // Tern'),
     ]),
 ]
+# Tab groups (build A, plan docs/research/PLAN.md): each group is a tinted lane behind its tabs instead of a line
+# under them, the group's badge is square and tinted with a light name, the close mark has room on its right, and
+# the 9 group colours are Tern's (the agents' colours: plum, steel, olive, cherry, amber, sage, plus 3).
+TERN_GROUP_PALETTE = '  mixer[kColorTabGroupTabStripFrameActiveGrey] = {SkColorSetRGB(0x5F, 0x6B, 0x74)};\n  mixer[kColorTabGroupTabStripFrameInactiveGrey] = {SkColorSetRGB(0x5F, 0x6B, 0x74)};\n  mixer[kColorTabGroupContextMenuGrey] = {SkColorSetRGB(0x5F, 0x6B, 0x74)};\n  mixer[kColorTabGroupTabStripFrameActiveBlue] = {SkColorSetRGB(0x6E, 0x86, 0xA0)};\n  mixer[kColorTabGroupTabStripFrameInactiveBlue] = {SkColorSetRGB(0x6E, 0x86, 0xA0)};\n  mixer[kColorTabGroupContextMenuBlue] = {SkColorSetRGB(0x6E, 0x86, 0xA0)};\n  mixer[kColorTabGroupTabStripFrameActiveRed] = {SkColorSetRGB(0xB0, 0x4A, 0x5A)};\n  mixer[kColorTabGroupTabStripFrameInactiveRed] = {SkColorSetRGB(0xB0, 0x4A, 0x5A)};\n  mixer[kColorTabGroupContextMenuRed] = {SkColorSetRGB(0xB0, 0x4A, 0x5A)};\n  mixer[kColorTabGroupTabStripFrameActiveYellow] = {SkColorSetRGB(0xC9, 0x8E, 0x3A)};\n  mixer[kColorTabGroupTabStripFrameInactiveYellow] = {SkColorSetRGB(0xC9, 0x8E, 0x3A)};\n  mixer[kColorTabGroupContextMenuYellow] = {SkColorSetRGB(0xC9, 0x8E, 0x3A)};\n  mixer[kColorTabGroupTabStripFrameActiveGreen] = {SkColorSetRGB(0x7A, 0x7F, 0x3A)};\n  mixer[kColorTabGroupTabStripFrameInactiveGreen] = {SkColorSetRGB(0x7A, 0x7F, 0x3A)};\n  mixer[kColorTabGroupContextMenuGreen] = {SkColorSetRGB(0x7A, 0x7F, 0x3A)};\n  mixer[kColorTabGroupTabStripFrameActivePink] = {SkColorSetRGB(0x7E, 0x4A, 0x6E)};\n  mixer[kColorTabGroupTabStripFrameInactivePink] = {SkColorSetRGB(0x7E, 0x4A, 0x6E)};\n  mixer[kColorTabGroupContextMenuPink] = {SkColorSetRGB(0x7E, 0x4A, 0x6E)};\n  mixer[kColorTabGroupTabStripFrameActivePurple] = {SkColorSetRGB(0x8E, 0x7C, 0xC3)};\n  mixer[kColorTabGroupTabStripFrameInactivePurple] = {SkColorSetRGB(0x8E, 0x7C, 0xC3)};\n  mixer[kColorTabGroupContextMenuPurple] = {SkColorSetRGB(0x8E, 0x7C, 0xC3)};\n  mixer[kColorTabGroupTabStripFrameActiveCyan] = {SkColorSetRGB(0x7F, 0xA0, 0x8A)};\n  mixer[kColorTabGroupTabStripFrameInactiveCyan] = {SkColorSetRGB(0x7F, 0xA0, 0x8A)};\n  mixer[kColorTabGroupContextMenuCyan] = {SkColorSetRGB(0x7F, 0xA0, 0x8A)};\n  mixer[kColorTabGroupTabStripFrameActiveOrange] = {SkColorSetRGB(0xB8, 0xA4, 0x6A)};\n  mixer[kColorTabGroupTabStripFrameInactiveOrange] = {SkColorSetRGB(0xB8, 0xA4, 0x6A)};\n  mixer[kColorTabGroupContextMenuOrange] = {SkColorSetRGB(0xB8, 0xA4, 0x6A)};\n'
+UI_EDITS += [
+    ('chrome/browser/ui/views/tabs/tab_group_underline.cc', [
+        ('    : tab_group_views_(tab_group_views), group_(group), style_(style) {}\n',
+         '    : tab_group_views_(tab_group_views), group_(group), style_(style) {\n'
+         '  // Tern: the lane lies over its tabs\' area and must not take their clicks.\n'
+         '  SetCanProcessEventsWithinSubtree(false);\n}\n'),
+        ('  SkPath path = style_->GetUnderlinePath(GetLocalBounds());\n  cc::PaintFlags flags;\n'
+         '  flags.setAntiAlias(true);\n  flags.setColor(tab_group_views_->GetGroupColor());\n'
+         '  flags.setStyle(cc::PaintFlags::kFill_Style);\n  canvas->DrawPath(path, flags);\n',
+         '  // Tern: a tinted lane behind the group\'s tabs instead of a line under them.\n'
+         '  const SkColor tern_c = tab_group_views_->GetGroupColor();\n'
+         '  const gfx::Rect b = GetLocalBounds();\n'
+         '  canvas->FillRect(b, SkColorSetA(tern_c, 0x24));\n'
+         '  const SkColor tern_line = SkColorSetA(tern_c, 0x6B);\n'
+         '  canvas->FillRect(gfx::Rect(b.x(), b.y(), b.width(), 1), tern_line);\n'
+         '  canvas->FillRect(gfx::Rect(b.x(), b.bottom() - 1, b.width(), 1), tern_line);\n'
+         '  canvas->FillRect(gfx::Rect(b.x(), b.y() + 1, 1, b.height() - 2), tern_line);\n'
+         '  canvas->FillRect(gfx::Rect(b.right() - 1, b.y() + 1, 1, b.height() - 2), tern_line);\n'),
+        ('    return gfx::Insets::TLBR(0, -kStrokeThickness, 0, -kStrokeThickness);\n',
+         '    return gfx::Insets();  // Tern: the lane ends at the tab\'s edge\n'),
+        ('  return gfx::Rect(group_bounds.x(), y - kStrokeThickness, group_bounds.width(),\n'
+         '                   kStrokeThickness);\n',
+         '  // Tern: the lane spans the tabs\' height (2 px above the tab shape, down to the toolbar line).\n'
+         '  const int tern_top = group_bounds.y() +\n'
+         '                       GetLayoutConstant(LayoutConstant::kTabStripPadding) - 2;\n'
+         '  return gfx::Rect(group_bounds.x(), tern_top, group_bounds.width(),\n'
+         '                   y - tern_top);\n'),
+    ]),
+    ('chrome/browser/ui/views/tabs/z_orderable_tab_container_element.cc', [
+        ('  if (header || underline) {\n', '  if (header) {  // Tern: the lane paints under the tabs\n'),
+    ]),
+    ('chrome/browser/ui/views/tabs/common/tab_group_style.cc', [
+        ('  return orientation == TabStripOrientation::kHorizontal\n             ? kCornerRadius\n',
+         '  return orientation == TabStripOrientation::kHorizontal\n             ? 2  // Tern: square badge\n'),
+    ]),
+    ('chrome/browser/ui/views/tabs/tab_group_header.cc', [
+        ('  title_chip_->SetBackground(views::CreateRoundedRectBackground(color_, radii));\n',
+         '  title_chip_->SetBackground(views::CreateRoundedRectBackground(\n'
+         '      SkColorSetA(color_, 0x3D), radii));  // Tern: tinted, not filled\n'),
+        ('      title_->SetEnabledColor(color_utils::GetColorWithMaxContrast(color_));\n',
+         '      // Tern: light text in the group\'s colour\n'
+         '      title_->SetEnabledColor(color_utils::AlphaBlend(SK_ColorWHITE, color_, 0.6f));\n'),
+    ]),
+    ('chrome/browser/ui/views/tabs/tab.cc', [
+        ('  int close_x = contents_rect.right();\n',
+         '  int close_x = contents_rect.right() - 5;  // Tern: room right of the close mark\n'),
+    ]),
+    ('chrome/browser/ui/color/chrome_color_mixer.cc', [
+        ('    mixer[params.dialog_id] = {params.context_menu_id};\n  }\n',
+         '    mixer[params.dialog_id] = {params.context_menu_id};\n  }\n'
+         '  // Tern: the group colours (lanes, badges and the colour picker).\n' + TERN_GROUP_PALETTE),
+    ]),
+]
 EDITS += UI_EDITS
 
 # Generated icons (make_icons.py) -> paths in the Chromium tree.
