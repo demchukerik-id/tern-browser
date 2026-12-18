@@ -138,8 +138,8 @@ UI_EDITS = [
     # The active tab always gets its outline (normally only when it barely
     # contrasts with the frame), so it joins the toolbar like the mockup's tab.
     ('chrome/browser/ui/views/frame/browser_view.cc', [
-        ('constexpr float kMinimumContrastRatioForOutlines = 1.3f;',
-         'constexpr float kMinimumContrastRatioForOutlines = 100.0f;  // Tern: always'),
+        ('  return contrast_ratio < kMinimumActiveTabContrastRatio;',
+         '  return contrast_ratio < 100.0f;  // Tern: always (was kMinimumActiveTabContrastRatio)'),
     ]),
     ('chrome/browser/ui/color/chrome_color_mixer.cc', [
         ('  // Apply high contrast recipes if necessary.\n  if (!ShouldApplyHighContrastColors(key)) {',
@@ -371,8 +371,8 @@ UI_EDITS += [
         ('  if (header || underline) {\n', '  if (header) {  // Tern: the lane paints under the tabs\n'),
     ]),
     ('chrome/browser/ui/views/tabs/common/tab_group_style.cc', [
-        ('  return orientation == TabStripOrientation::kHorizontal\n             ? kCornerRadius\n',
-         '  return orientation == TabStripOrientation::kHorizontal\n             ? 2  // Tern: square badge\n'),
+        ('  return in_focused_state ? kFocusedCornerRadius : kCornerRadius;\n',
+         '  return in_focused_state ? kFocusedCornerRadius : 2;  // Tern: square badge\n'),
     ]),
     ('chrome/browser/ui/views/tabs/tab_group_header.cc', [
         ('  title_chip_->SetBackground(views::CreateRoundedRectBackground(color_, radii));\n',
